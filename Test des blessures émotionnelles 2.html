@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Test des blessures émotionnelles</title>
+<style>
+body { font-family: Arial; max-width: 800px; margin: auto; }
+h2 { margin-top: 30px; }
+.question { margin-bottom: 15px; }
+select { margin-left: 10px; }
+button { padding: 10px; font-size: 16px; margin-top: 20px; }
+.scale { background: #f0f0f0; padding: 10px; margin-bottom: 20px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<h1>Quel est ta blessure principale ?</h1>
+<p>Note chaque affirmation selon cette échelle :</p>
+<div class="scale">
+0 — Pas du tout<br>
+1 — Rarement<br>
+2 — Parfois<br>
+3 — Souvent<br>
+4 — Très souvent
+</div>
+<form id="quiz"></form>
+<button onclick="calculer()">Voir mon résultat</button>
+<h2 id="resultat"></h2>
+<script>
+const data = {
+  abandon: [
+"J’ai des difficultés avec les choses agréables qui se terminent",
+"En couple, j’ai tendance à être fusionnel",
+"C’est toujours mieux pour moi d’être dans une relation toxique que d’être abandonné(e)",
+"J’accumule beaucoup de choses, j’ai du mal à m’en débarrasser",
+"J’ai besoin de beaucoup d’affection, je suis un gouffre sans fond",
+"J’ai besoin de me sentir validé(e), soutenu(e) dans mes décisions",
+"J’ai de la difficulté à poser mes limites et à dire non",
+"J’ai peur de dire ce que je ressens à l’autre car j’ai peur qu’il parte",
+"J’ai besoin d’être constamment rassuré(e), j’ai un fort besoin de sécurité",
+"Je suis d’une nature très prudente, j’aime bien planifier ce qui me rassure",
+"J’ai tendance à ne pas terminer mes projets",
+"J’ai l’impression de toujours passer après les autres"
+],
+  rejet: [
+"Je suis souvent dans la lune ou dans mon monde",
+"Je coupe facilement le lien avec les gens",
+"J’ai du mal à être présent avec mes émotions, j’ai du mal à les nommer et les ressentir",
+"Je m’évade dans des addictions (jeux vidéo, scroller, drogues récréatives…. )",
+"J’ai souvent l’impression d’être différent, inadéquat ou de trop",
+"J’ai tendance à éviter toute forme de conflits ou confrontation",
+"Quand je suis en groupe, je peux me sentir “tout petit” ou insignifiant(e)",
+"J’ai souvent besoin de me justifier",
+"J’ai souvent peur de déranger",
+"J’accorde très peu d’important aux choses matérielles, je les considère comme superflues",
+"En groupe, je m’exprime peu et je peux être hypersensible à certaines remarques",
+"J’ai du mal à recevoir des compliments ou de l’amour"
+],
+  humiliation: [
+"J’ai de la difficulté à laisser les autres prendre soin de moi",
+"Les autres passent souvent en priorité et je peux avoir des attitudes sacrificielles",
+"J’ai du mal à jouir des plaisirs physiques",
+"Je suis issu d’une famille, où l’on parle peu, où il y a des non-dits et des secrets de famille",
+"Je peux me sentir très vite dégoûté par certaines personnes ou situations.",
+"Je peux souvent avoir honte de moi ou de mon corps.",
+"J’ai l’impression de faire beaucoup de choses pour les autres et ce n’est pas reconnu",
+"J’ai besoin de renvoyer une certaine image de moi (mon apparence est très importante)",
+"J’ai tendance à me sentir facilement coupable",
+"J’ai le sentiment d’être inférieur aux autres",
+"Je me sens souvent jugée ou j’ai peur que les autres me jugent",
+"Je tombe facilement dans les excès (je mange trop, je travaille trop, j’achète trop…)"
+],
+  trahison: [
+"C’est important que je respecte mes engagements et les autres les leurs.",
+"J’ai un fort besoin de contrôle",
+"Je peux parler avec un ton autoritaire et je ne supporte pas que les autres se victimisent",
+"J’ai de la difficulté à déléguer et je préfère faire les choses moi-même",
+"Je suis exigeant avec moi-même et les autres",
+"Je peux me mettre très en colère lorsque les choses m’échappent",
+"Je ne supporte pas la lâcheté",
+"Etre loyal ou que les autres soient loyaux est pour moi très important",
+"J’ai un besoin constant d’affirmer mon point de vue et/ou d’avoir raison",
+"Je ne supporte pas la lenteur",
+"Je peux aller jusqu’à la manipulation pour obtenir ce que je veux",
+"Je ne supporte pas de dépendre de qui ou quoi que ce soit."
+],
+  injustice: [
+"Les autres me considèrent comme froid(e), rigide même si j’essaie de me montrer chaleureux",
+"Je peux me montrer cassant, saccarstique",
+"Je suis très exigeant avec moi-même",
+"Lorsque je dois faire des choix, j’ai très souvent du mal à prendre une décision",
+"Je suis dans l’hyper activité constante et j’ai du mal à me reposer - Il y a toujours à faire dans le quotidien",
+"Je suis souvent stressé(e) car je m’impose de la perfection dans tout",
+"J’aime que les choses soient équitables",
+"On me dit que je suis insensible, je ne montre pratiquement pas mes émotions",
+"J’ai un jugement intérieur sévère, je ne supporte pas l’erreur",
+"J’ai un besoin de perfection dans mon travail et/ou je n’aime pas que les choses traînent",
+"J’ai de la peine à demander de l’aide",
+"J’ai besoin d’être reconnu et de plaire"
+]
+};
+const form = document.getElementById("quiz");
+for (let blessure in data) {
+  let section = document.createElement("div");
+  section.innerHTML = `<h2>${blessure.toUpperCase()}</h2>`;
+  data[blessure].forEach((q) => {
+    let div = document.createElement("div");
+    div.classList.add("question");
+    div.innerHTML = q + `
+    <select name="${blessure}">
+      <option value="0">0 — Pas du tout</option>
+      <option value="1">1 — Rarement</option>
+      <option value="2">2 — Parfois</option>
+      <option value="3">3 — Souvent</option>
+      <option value="4">4 — Très souvent</option>
+    </select>`;
+    section.appendChild(div);
+  });
+  form.appendChild(section);
+}
+function interpretation(score) {
+  if (score <= 12) return "Très peu active (impact faible)";
+  if (score <= 24) return "Impact modéré (à travailler plus tard)";
+  return "Très active (priorité de transformation)";
+}
+function calculer() {
+  let scores = {abandon:0,rejet:0,humiliation:0,trahison:0,injustice:0};
+  document.querySelectorAll("select").forEach(select => {
+    scores[select.name] += parseInt(select.value);
+  });
+  let result = "";
+  let max = Object.keys(scores).reduce((a,b)=> scores[a]>scores[b]?a:b);
+  for (let b in scores) {
+    result += b.toUpperCase() + " : " + scores[b] + "/48 → " + interpretation(scores[b]) + "\n";
+  }
+  result += "\n👉 Blessure principale : " + max.toUpperCase();
+  document.getElementById("resultat").innerText = result;
+}
+</script>
+</body>
+</html>
